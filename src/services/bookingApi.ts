@@ -1,0 +1,45 @@
+import type { AppointmentSlot, Booking } from '../types/booking';
+
+export async function fetchAvailableSlots(): Promise<AppointmentSlot[]> {
+  const response = await fetch('/api/slots');
+  const data = (await response.json()) as { slots?: AppointmentSlot[]; error?: string };
+  if (!response.ok || !data.slots) {
+    throw new Error(data.error || 'Unable to load appointment slots.');
+  }
+  return data.slots;
+}
+
+export async function fetchExistingBooking(enquiryId: string): Promise<Booking | null> {
+  const response = await fetch(
+    `/api/bookings?enquiryId=${encodeURIComponent(enquiryId)}`
+  );
+  const data = (await response.json()) as { booking?: Booking | null; error?: string };
+  if (!response.ok) {
+    throw new Error(data.error || 'Unable to check existing booking.');
+  }
+  return data.booking ?? null;
+}
+
+export async function persistBooking(input: {
+  enquiryId: string;
+  customerName: string;
+  slotId: string;
+}): Promise<{ booking: Booking; alreadyConfirmed: boolean }> {
+  const response = await fetch('/api/bookings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+  const data = (await response.json()) as {
+    booking?: Booking;
+    alreadyConfirmed?: boolean;
+    error?: string;
+  };
+  if (!response.ok || !data.booking) {
+    throw new Error(data.error || 'Failed to persist booking.');
+  }
+  return {
+    booking: data.booking,
+    alreadyConfirmed: Boolean(data.alreadyConfirmed),
+  };
+}
