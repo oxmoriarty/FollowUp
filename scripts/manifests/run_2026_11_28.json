@@ -1,0 +1,14 @@
+{
+  "runId": "run_2026_11_28",
+  "seed": "followup-run-2026-11-28",
+  "sampleSize": 200,
+  "baselineProbability": 0.3,
+  "prngMethod": "sha256-domain-mulberry32-v1",
+  "simulatorVersion": "1.0.0",
+  "flagsmithProject": "FollowUp",
+  "flagsmithEnvironment": "Development",
+  "experimentFlag": "followup_message_experiment",
+  "approved": true,
+  "approvedAt": "2026-11-28T09:48:09+01:00",
+  "label": "SYNTHETIC"
+}
