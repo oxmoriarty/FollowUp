@@ -76,6 +76,19 @@ export function SimulatedInbox({
             <p key={idx}>{paragraph}</p>
           ))}
         </div>
+
+        {message.portfolioSample && (
+          <figure className="inbox-sample">
+            <img
+              src={message.portfolioSample.src}
+              alt={message.portfolioSample.alt}
+              className="inbox-sample-image"
+            />
+            <figcaption className="inbox-sample-caption">
+              {message.portfolioSample.caption}
+            </figcaption>
+          </figure>
+        )}
       </article>
 
       <div className="actions-row" style={{ justifyContent: 'flex-end' }}>

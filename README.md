@@ -11,10 +11,10 @@ FollowUp is a customer-facing photography booking web app built to run a genuine
 
 ## Experiment Design
 
-- **Hypothesis:** Potential customers who receive personalised follow-up messages based on their original enquiries will have a higher confirmed-booking conversion rate than those who receive generic follow-up messages.
+- **Hypothesis:** Potential customers who receive a personalised follow-up (tailored message referencing their enquiry plus a matching portfolio sample for their session type) will have a higher confirmed-booking conversion rate than those who receive a generic follow-up message.
 - **Experiment Flag:** `followup_message_experiment` (50/50 split, 100% rollout)
   - `control` (reserved base key): Courteous generic follow-up message.
-  - `personalised`: Courteous follow-up message referencing only the customer's stated session reason and optional note.
+  - `personalised`: Courteous follow-up message referencing only the customer's stated session reason/note, paired with a matching Prime Studio portfolio sample photograph.
 - **Primary Metric:** **Confirmed Booking Conversion Rate** (`booking_confirmed`, Occurrence, Up).
 - **Diagnostic Event:** `booking_started` (tracked when entering slot selection; not used as the primary metric).
 - **Identity & Exposure Integrity:**

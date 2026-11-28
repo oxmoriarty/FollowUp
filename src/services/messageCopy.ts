@@ -1,18 +1,48 @@
 import { BRAND_NAME, SERVICE_NAME } from '../config/studio';
-import type { Enquiry, VariationKey } from '../types/booking';
+import type { Enquiry, PhotographyReason, VariationKey } from '../types/booking';
+
+export interface PortfolioSample {
+  src: string;
+  alt: string;
+  caption: string;
+}
 
 export interface FollowUpMessage {
   subject: string;
   sender: string;
   bodyParagraphs: string[];
+  portfolioSample?: PortfolioSample;
   ctaLabel: string;
 }
 
+const PORTFOLIO_SAMPLES_BY_REASON: Record<PhotographyReason, PortfolioSample> = {
+  'LinkedIn & Personal Branding': {
+    src: '/samples/linkedin.jpg',
+    alt: 'Prime Studio LinkedIn and personal branding portrait sample',
+    caption: 'Recent LinkedIn & Personal Branding session by Prime Studio',
+  },
+  'Family & Milestone Portrait': {
+    src: '/samples/family.jpg',
+    alt: 'Prime Studio family and milestone portrait sample',
+    caption: 'Recent Family & Milestone Portrait session by Prime Studio',
+  },
+  'Creative & Editorial Portfolio': {
+    src: '/samples/editorial.jpg',
+    alt: 'Prime Studio creative and editorial portrait sample',
+    caption: 'Recent Creative & Editorial Portfolio session by Prime Studio',
+  },
+  'Event & Celebration Coverage': {
+    src: '/samples/event.jpg',
+    alt: 'Prime Studio event and celebration photography sample',
+    caption: 'Recent Event & Celebration Coverage by Prime Studio',
+  },
+};
+
 /**
- * Generates the follow-up message copy for a given variation.
- * Layout, sender, subject structure, and CTA remain identical across variants;
- * only the message text differs. Personalised copy uses only facts supplied
- * by the customer in their enquiry.
+ * Generates the follow-up message for a given variation.
+ * Control delivers a generic text follow-up; Personalised delivers copy
+ * referencing customer-supplied enquiry details alongside a matching
+ * Prime Studio portfolio sample for their selected session type.
  */
 export function buildFollowUpMessage(
   variation: VariationKey,
@@ -42,8 +72,9 @@ export function buildFollowUpMessage(
     subject: `Your ${enquiry.reason} session at ${BRAND_NAME}`,
     bodyParagraphs: [
       `Hello ${customerName}, thanks for enquiring about a ${SERVICE_NAME} for your ${enquiry.reason}.`,
-      `${detailSentence} You can review the session details and choose a convenient appointment slot below.`,
+      `${detailSentence} Below is a recent sample from a similar session—you can review the session details and choose a convenient appointment slot whenever you're ready.`,
     ],
+    portfolioSample: PORTFOLIO_SAMPLES_BY_REASON[enquiry.reason],
     ctaLabel: 'Review Session & Available Slots',
   };
 }

@@ -62,18 +62,20 @@ describe('follow-up message copy', () => {
     createdAt: '2026-11-27T19:00:00.000Z',
   };
 
-  it('keeps control generic without session-reason personalisation', () => {
+  it('keeps control generic without session-reason personalisation or portfolio sample', () => {
     const msg = buildFollowUpMessage('control', sampleEnquiry);
     expect(msg.bodyParagraphs.join(' ')).toContain(BRAND_NAME);
     expect(msg.bodyParagraphs.join(' ')).toContain(SERVICE_NAME);
     expect(msg.bodyParagraphs.join(' ')).not.toContain('LinkedIn & Personal Branding');
     expect(msg.bodyParagraphs.join(' ')).not.toContain('Polished headshots');
+    expect(msg.portfolioSample).toBeUndefined();
   });
 
-  it('personalises treatment using only supplied enquiry details', () => {
+  it('personalises treatment using supplied enquiry details and matching portfolio sample', () => {
     const msg = buildFollowUpMessage('personalised', sampleEnquiry);
     expect(msg.subject).toContain('LinkedIn & Personal Branding');
     expect(msg.bodyParagraphs.join(' ')).toContain('Polished headshots for my profile');
+    expect(msg.portfolioSample?.src).toBe('/samples/linkedin.jpg');
   });
 });
 
