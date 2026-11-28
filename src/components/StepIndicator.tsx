@@ -1,16 +1,16 @@
 import { Check } from 'lucide-react';
 import type { AppStep } from '../types/booking';
 
-const STEPS: { key: AppStep; label: string }[] = [
+const STEPS: { key: Exclude<AppStep, 'landing'>; label: string }[] = [
   { key: 'enquiry', label: '1. Enquiry' },
-  { key: 'inbox', label: '2. Follow-up' },
+  { key: 'inbox', label: '2. Message' },
   { key: 'service', label: '3. Session' },
   { key: 'slots', label: '4. Slot' },
   { key: 'confirmed', label: '5. Confirmed' },
 ];
 
 interface StepIndicatorProps {
-  currentStep: AppStep;
+  currentStep: Exclude<AppStep, 'landing'>;
 }
 
 export function StepIndicator({ currentStep }: StepIndicatorProps) {
@@ -35,7 +35,7 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
             className={className}
             aria-current={isActive ? 'step' : undefined}
           >
-            {isDone && <Check size={13} aria-hidden="true" />}
+            {isDone && <Check size={12} aria-hidden="true" />}
             {step.label}
           </span>
         );

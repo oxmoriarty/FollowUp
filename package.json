@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@flagsmith/flagsmith": "^12.6.0",
     "@upstash/redis": "^1.34.3",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",

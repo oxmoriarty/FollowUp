@@ -14,15 +14,18 @@ export function BookingConfirmation({
   return (
     <section className="card" aria-labelledby="confirmed-heading">
       <div className="card-header">
-        <span className="badge" style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>
+        <span
+          className="eyebrow-badge"
+          style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}
+        >
           <CheckCircle2 size={14} aria-hidden="true" />
           Booking Confirmed
         </span>
-        <h2 id="confirmed-heading" className="card-title" style={{ marginTop: '0.75rem' }}>
+        <h2 id="confirmed-heading" className="card-title">
           You&apos;re booked with {BRAND_NAME}
         </h2>
         <p className="card-subtitle">
-          {TAGLINE} Thank you, {booking.customerName}. Your session reservation is saved.
+          {TAGLINE} Thank you, {booking.customerName}. Your session reservation is confirmed.
         </p>
       </div>
 
@@ -39,7 +42,7 @@ export function BookingConfirmation({
         </li>
         <li>
           <span className="summary-label">Session Fee</span>
-          <span className="summary-value">${booking.priceUsd} (demo — no payment collected)</span>
+          <span className="summary-value">${booking.priceUsd} (payable at studio)</span>
         </li>
         <li>
           <span className="summary-label">Booking Reference</span>

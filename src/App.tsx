@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { BookingConfirmation } from './components/BookingConfirmation';
 import { EnquiryForm } from './components/EnquiryForm';
 import { Header } from './components/Header';
+import { LandingPage } from './components/LandingPage';
 import { ServiceDetails } from './components/ServiceDetails';
 import { SimulatedInbox } from './components/SimulatedInbox';
 import { SlotSelector } from './components/SlotSelector';
@@ -10,12 +11,13 @@ import {
   fetchAvailableSlots,
   fetchExistingBooking,
   persistBooking,
+  resetDemoSlots,
 } from './services/bookingApi';
 import {
   clearTrackedGuards,
-  getDevFixtureAssignment,
-  markBookingConfirmedLocal,
-  markBookingStartedLocal,
+  identifyAndGetExperimentVariation,
+  trackBookingConfirmed,
+  trackBookingStarted,
 } from './services/experimentClient';
 import {
   clearPersistedEnquiry,
@@ -34,11 +36,10 @@ import type {
 export function App() {
   const [enquiry, setEnquiry] = useState<Enquiry | null>(() => loadPersistedEnquiry());
   const [step, setStep] = useState<AppStep>(() =>
-    loadPersistedEnquiry() ? 'inbox' : 'enquiry'
+    loadPersistedEnquiry() ? 'inbox' : 'landing'
   );
 
   const [variation, setVariation] = useState<VariationKey | null>(null);
-  const [fixtureNotice, setFixtureNotice] = useState<string | undefined>(undefined);
   const [inboxLoading, setInboxLoading] = useState(false);
   const [inboxError, setInboxError] = useState<string | null>(null);
 
@@ -50,20 +51,20 @@ export function App() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [booking, setBooking] = useState<Booking | null>(null);
+  const [eventWarning, setEventWarning] = useState<string | null>(null);
 
-  const loadAssignment = useCallback(async () => {
+  const loadAssignment = useCallback(async (enquiryId: string) => {
     setInboxLoading(true);
     setInboxError(null);
     try {
-      const assignment = await getDevFixtureAssignment();
+      const assignment = await identifyAndGetExperimentVariation(enquiryId);
       setVariation(assignment.variation);
-      setFixtureNotice(
-        assignment.isLiveExperiment ? undefined : assignment.fixtureNotice
-      );
     } catch (err) {
       setVariation(null);
       setInboxError(
-        err instanceof Error ? err.message : 'Unable to load follow-up message.'
+        err instanceof Error
+          ? err.message
+          : 'Unable to retrieve your follow-up message.'
       );
     } finally {
       setInboxLoading(false);
@@ -104,12 +105,12 @@ export function App() {
     };
   }, [enquiry]);
 
-  // Retrieve assigned follow-up message only when the inbox step is entered.
+  // Evaluate experiment flag & record exposure only when the Inbox step is displayed.
   useEffect(() => {
-    if (step === 'inbox' && enquiry && !variation && !inboxLoading) {
-      void loadAssignment();
+    if (step === 'inbox' && enquiry && !variation && !inboxLoading && !inboxError) {
+      void loadAssignment(enquiry.id);
     }
-  }, [step, enquiry, variation, inboxLoading, loadAssignment]);
+  }, [step, enquiry, variation, inboxLoading, inboxError, loadAssignment]);
 
   useEffect(() => {
     if (step === 'slots') {
@@ -119,13 +120,16 @@ export function App() {
 
   const handleEnquirySubmit = (values: {
     name: string;
+    email: string;
     reason: PhotographyReason;
     optionalNote: string;
   }) => {
     const record = createEnquiryRecord(values);
     setEnquiry(record);
     setVariation(null);
+    setInboxError(null);
     setBooking(null);
+    setEventWarning(null);
     setSelectedSlotId(null);
     setSubmitError(null);
     setStep('inbox');
@@ -133,7 +137,7 @@ export function App() {
 
   const handleGoToSlots = () => {
     if (enquiry) {
-      markBookingStartedLocal(enquiry.id);
+      trackBookingStarted(enquiry.id);
     }
     setSubmitError(null);
     setStep('slots');
@@ -144,6 +148,7 @@ export function App() {
 
     setSubmitting(true);
     setSubmitError(null);
+    setEventWarning(null);
 
     try {
       const result = await persistBooking({
@@ -151,7 +156,12 @@ export function App() {
         customerName: enquiry.name,
         slotId: selectedSlotId,
       });
-      markBookingConfirmedLocal(enquiry.id);
+
+      const eventResult = await trackBookingConfirmed(enquiry.id);
+      if (!eventResult.sent && eventResult.warning) {
+        setEventWarning(eventResult.warning);
+      }
+
       setBooking(result.booking);
       setStep('confirmed');
     } catch (err) {
@@ -165,12 +175,28 @@ export function App() {
     }
   };
 
-  const handleResetDemo = () => {
+  const handleResetSlots = async () => {
+    setSlotsLoading(true);
+    setSlotsError(null);
+    try {
+      await resetDemoSlots();
+      setSelectedSlotId(null);
+      await loadSlots();
+    } catch (err) {
+      setSlotsError(
+        err instanceof Error ? err.message : 'Unable to refresh appointment slots.'
+      );
+      setSlotsLoading(false);
+    }
+  };
+
+  const handleReset = () => {
     clearPersistedEnquiry();
     clearTrackedGuards();
     setEnquiry(null);
     setVariation(null);
     setBooking(null);
+    setEventWarning(null);
     setSelectedSlotId(null);
     setInboxError(null);
     setSlotsError(null);
@@ -178,12 +204,23 @@ export function App() {
     setStep('enquiry');
   };
 
+  if (step === 'landing') {
+    return (
+      <LandingPage
+        onStartEnquiry={() => setStep('enquiry')}
+        onExploreSession={() => setStep('enquiry')}
+      />
+    );
+  }
+
   return (
     <div className="app-shell">
       <Header
-        fixtureNotice={fixtureNotice}
         showReset={enquiry !== null}
-        onReset={handleResetDemo}
+        onReset={handleReset}
+        onGoHome={() => {
+          if (!enquiry) setStep('landing');
+        }}
       />
 
       <main className="main-content">
@@ -198,7 +235,7 @@ export function App() {
               variation={variation}
               loading={inboxLoading}
               error={inboxError}
-              onRetry={() => void loadAssignment()}
+              onRetry={() => void loadAssignment(enquiry.id)}
               onContinue={() => setStep('service')}
             />
           )}
@@ -220,13 +257,14 @@ export function App() {
               submitError={submitError}
               onSelectSlot={setSelectedSlotId}
               onRetryLoad={() => void loadSlots()}
+              onResetSlots={() => void handleResetSlots()}
               onBack={() => setStep('service')}
               onConfirm={() => void handleConfirmBooking()}
             />
           )}
 
           {step === 'confirmed' && booking && (
-            <BookingConfirmation booking={booking} />
+            <BookingConfirmation booking={booking} eventWarning={eventWarning} />
           )}
         </div>
       </main>

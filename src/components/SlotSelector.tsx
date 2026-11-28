@@ -11,6 +11,7 @@ interface SlotSelectorProps {
   submitError: string | null;
   onSelectSlot: (slotId: string) => void;
   onRetryLoad: () => void;
+  onResetSlots: () => void;
   onBack: () => void;
   onConfirm: () => void;
 }
@@ -24,6 +25,7 @@ export function SlotSelector({
   submitError,
   onSelectSlot,
   onRetryLoad,
+  onResetSlots,
   onBack,
   onConfirm,
 }: SlotSelectorProps) {
@@ -32,15 +34,15 @@ export function SlotSelector({
   return (
     <section className="card" aria-labelledby="slots-heading">
       <div className="card-header">
-        <span className="badge badge-accent">
+        <span className="eyebrow-badge">
           <Calendar size={13} aria-hidden="true" />
           {SERVICE_NAME} — ${FIXED_PRICE_USD}
         </span>
-        <h2 id="slots-heading" className="card-title" style={{ marginTop: '0.75rem' }}>
+        <h2 id="slots-heading" className="card-title">
           Choose an appointment slot
         </h2>
         <p className="card-subtitle">
-          Select one of the available studio times below to confirm your booking.
+          Select an available studio time below to confirm your booking.
         </p>
       </div>
 
@@ -49,7 +51,7 @@ export function SlotSelector({
       {!loading && loadError && (
         <div className="alert alert-error" role="alert">
           <p style={{ margin: '0 0 0.75rem' }}>{loadError}</p>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onRetryLoad}>
+          <button type="button" className="pill-btn pill-btn-light pill-btn-sm" onClick={onRetryLoad}>
             <RefreshCw size={14} aria-hidden="true" />
             Retry Loading Slots
           </button>
@@ -58,7 +60,13 @@ export function SlotSelector({
 
       {!loading && !loadError && availableSlots.length === 0 && (
         <div className="alert alert-error" role="status">
-          No demo appointment slots are currently available. Use &ldquo;New Demo Enquiry&rdquo; or reset demo slots to continue.
+          <p style={{ margin: '0 0 0.75rem' }}>
+            All current appointment slots are booked. Refresh availability to view open times.
+          </p>
+          <button type="button" className="pill-btn pill-btn-light pill-btn-sm" onClick={onResetSlots}>
+            <RefreshCw size={14} aria-hidden="true" />
+            Refresh Availability
+          </button>
         </div>
       )}
 
@@ -95,17 +103,17 @@ export function SlotSelector({
       <div className="actions-row">
         <button
           type="button"
-          className="btn btn-secondary"
+          className="pill-btn pill-btn-light"
           onClick={onBack}
           disabled={submitting}
         >
-          <ArrowLeft size={16} aria-hidden="true" />
+          <ArrowLeft size={15} aria-hidden="true" />
           Back to Session
         </button>
 
         <button
           type="button"
-          className="btn btn-primary"
+          className="pill-btn pill-btn-dark"
           disabled={!selectedSlotId || submitting || loading || availableSlots.length === 0}
           onClick={onConfirm}
         >

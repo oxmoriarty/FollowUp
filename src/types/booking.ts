@@ -6,11 +6,12 @@ export type PhotographyReason =
 
 export type VariationKey = 'control' | 'personalised';
 
-export type AppStep = 'enquiry' | 'inbox' | 'service' | 'slots' | 'confirmed';
+export type AppStep = 'landing' | 'enquiry' | 'inbox' | 'service' | 'slots' | 'confirmed';
 
 export interface Enquiry {
   id: string;
   name: string;
+  email: string;
   reason: PhotographyReason;
   optionalNote: string;
   createdAt: string;

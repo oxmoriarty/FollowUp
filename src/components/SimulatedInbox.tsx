@@ -22,9 +22,9 @@ export function SimulatedInbox({
   if (loading) {
     return (
       <section className="card" aria-busy="true">
-        <h2 className="card-title">Loading your follow-up message…</h2>
+        <h2 className="card-title">Checking your messages…</h2>
         <p className="card-subtitle">
-          Retrieving your message from Prime Studio.
+          Retrieving your follow-up from Prime Studio.
         </p>
       </section>
     );
@@ -35,11 +35,11 @@ export function SimulatedInbox({
       <section className="card" role="alert">
         <h2 className="card-title">Unable to load follow-up message</h2>
         <p className="card-subtitle">
-          {error || 'The experiment service could not return a valid follow-up variation.'}
+          {error || 'We could not retrieve your follow-up message right now.'}
         </p>
         <div className="actions-row">
-          <button type="button" className="btn btn-primary" onClick={onRetry}>
-            <RefreshCw size={16} aria-hidden="true" />
+          <button type="button" className="pill-btn pill-btn-dark" onClick={onRetry}>
+            <RefreshCw size={15} aria-hidden="true" />
             Retry
           </button>
         </div>
@@ -52,11 +52,11 @@ export function SimulatedInbox({
   return (
     <section className="card" aria-labelledby="inbox-heading">
       <div className="card-header">
-        <span className="badge">
+        <span className="eyebrow-badge">
           <Mail size={13} aria-hidden="true" />
-          Simulated Inbox (Demo — no real email or SMS sent)
+          Prime Studio Inbox
         </span>
-        <h2 id="inbox-heading" className="card-title" style={{ marginTop: '0.75rem' }}>
+        <h2 id="inbox-heading" className="card-title">
           You have 1 new message
         </h2>
       </div>
@@ -66,7 +66,7 @@ export function SimulatedInbox({
           <span>
             From: <strong>{message.sender}</strong>
           </span>
-          <span>To: {enquiry.name}</span>
+          <span>To: {enquiry.email || enquiry.name}</span>
         </div>
 
         <h3 className="inbox-subject">{message.subject}</h3>
@@ -79,7 +79,7 @@ export function SimulatedInbox({
       </article>
 
       <div className="actions-row" style={{ justifyContent: 'flex-end' }}>
-        <button type="button" className="btn btn-primary" onClick={onContinue}>
+        <button type="button" className="pill-btn pill-btn-dark" onClick={onContinue}>
           {message.ctaLabel}
         </button>
       </div>

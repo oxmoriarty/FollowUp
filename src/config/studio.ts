@@ -13,12 +13,37 @@ export const PHOTOGRAPHY_REASONS: PhotographyReason[] = [
   'Event & Celebration Coverage',
 ];
 
-export const SAMPLE_ENQUIRY = {
-  name: 'Sarah',
-  reason: 'LinkedIn & Personal Branding' as PhotographyReason,
-  optionalNote:
-    'Looking for polished, natural headshots that represent me well for my updated profile.',
-};
+export const SAMPLE_ENQUIRIES = [
+  {
+    name: 'Sarah',
+    email: 'sarah.jenkins@example.com',
+    reason: 'LinkedIn & Personal Branding' as PhotographyReason,
+    optionalNote:
+      'Looking for polished, natural headshots that represent me well for my updated profile.',
+  },
+  {
+    name: 'Marcus',
+    email: 'marcus.cole@example.com',
+    reason: 'Family & Milestone Portrait' as PhotographyReason,
+    optionalNote:
+      'Celebrating our parents’ anniversary and hoping for warm, candid studio portraits.',
+  },
+  {
+    name: 'Elena',
+    email: 'elena.vance@example.com',
+    reason: 'Creative & Editorial Portfolio' as PhotographyReason,
+    optionalNote:
+      'Building a clean editorial lookbook for my design studio launch.',
+  },
+  {
+    name: 'David',
+    email: 'david.okafor@example.com',
+    reason: 'Event & Celebration Coverage' as PhotographyReason,
+    optionalNote: '',
+  },
+];
+
+export const SAMPLE_ENQUIRY = SAMPLE_ENQUIRIES[0];
 
 export const DEMO_SLOTS: AppointmentSlot[] = [
   { id: 'slot-tue-1000', dateLabel: 'Tue, Dec 1', timeLabel: '10:00 AM', available: true },

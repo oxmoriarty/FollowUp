@@ -43,3 +43,10 @@ export async function persistBooking(input: {
     alreadyConfirmed: Boolean(data.alreadyConfirmed),
   };
 }
+
+export async function resetDemoSlots(): Promise<void> {
+  const response = await fetch('/api/bookings', { method: 'DELETE' });
+  if (!response.ok) {
+    throw new Error('Unable to reset demo slots.');
+  }
+}

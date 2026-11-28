@@ -11,12 +11,14 @@ export function generateOpaqueEnquiryId(): string {
 
 export function createEnquiryRecord(input: {
   name: string;
+  email: string;
   reason: PhotographyReason;
   optionalNote?: string;
 }): Enquiry {
   const enquiry: Enquiry = {
     id: generateOpaqueEnquiryId(),
     name: input.name.trim(),
+    email: input.email.trim(),
     reason: input.reason,
     optionalNote: (input.optionalNote ?? '').trim(),
     createdAt: new Date().toISOString(),
@@ -44,6 +46,7 @@ export function loadPersistedEnquiry(): Enquiry | null {
     return {
       id: parsed.id,
       name: parsed.name,
+      email: parsed.email ?? '',
       reason: parsed.reason,
       optionalNote: parsed.optionalNote ?? '',
       createdAt: parsed.createdAt ?? new Date().toISOString(),
