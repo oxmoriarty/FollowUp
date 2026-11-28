@@ -1,4 +1,5 @@
-import { Mail, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronLeft, ChevronRight, Mail, RefreshCw } from 'lucide-react';
 import { buildFollowUpMessage } from '../services/messageCopy';
 import type { Enquiry, VariationKey } from '../types/booking';
 
@@ -19,6 +20,8 @@ export function SimulatedInbox({
   onRetry,
   onContinue,
 }: SimulatedInboxProps) {
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+
   if (loading) {
     return (
       <section className="card" aria-busy="true">
@@ -48,6 +51,17 @@ export function SimulatedInbox({
   }
 
   const message = buildFollowUpMessage(variation, enquiry);
+  const samples = message.portfolioSamples ?? [];
+  const safeIndex = samples.length > 0 ? activePhotoIndex % samples.length : 0;
+  const activeSample = samples[safeIndex];
+
+  const handlePrev = () => {
+    setActivePhotoIndex((prev) => (prev - 1 + samples.length) % samples.length);
+  };
+
+  const handleNext = () => {
+    setActivePhotoIndex((prev) => (prev + 1) % samples.length);
+  };
 
   return (
     <section className="card" aria-labelledby="inbox-heading">
@@ -77,17 +91,66 @@ export function SimulatedInbox({
           ))}
         </div>
 
-        {message.portfolioSample && (
-          <figure className="inbox-sample">
-            <img
-              src={message.portfolioSample.src}
-              alt={message.portfolioSample.alt}
-              className="inbox-sample-image"
-            />
-            <figcaption className="inbox-sample-caption">
-              {message.portfolioSample.caption}
-            </figcaption>
-          </figure>
+        {activeSample && (
+          <div className="inbox-gallery" aria-label="Portfolio samples">
+            <figure className="inbox-sample">
+              <div className="inbox-sample-stage">
+                <img
+                  src={activeSample.src}
+                  alt={activeSample.alt}
+                  className="inbox-sample-image"
+                />
+
+                {samples.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className="gallery-arrow gallery-arrow-left"
+                      onClick={handlePrev}
+                      aria-label="Previous sample photograph"
+                    >
+                      <ChevronLeft size={18} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="gallery-arrow gallery-arrow-right"
+                      onClick={handleNext}
+                      aria-label="Next sample photograph"
+                    >
+                      <ChevronRight size={18} aria-hidden="true" />
+                    </button>
+                  </>
+                )}
+              </div>
+
+              <figcaption className="inbox-sample-footer">
+                <span>{activeSample.caption}</span>
+                {samples.length > 1 && (
+                  <span className="gallery-counter">
+                    {safeIndex + 1} / {samples.length}
+                  </span>
+                )}
+              </figcaption>
+            </figure>
+
+            {samples.length > 1 && (
+              <div className="gallery-thumbs" role="tablist" aria-label="Choose a sample photo">
+                {samples.map((sample, idx) => (
+                  <button
+                    key={sample.src}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === safeIndex}
+                    aria-label={`View ${sample.caption}`}
+                    className={`gallery-thumb-btn ${idx === safeIndex ? 'active' : ''}`}
+                    onClick={() => setActivePhotoIndex(idx)}
+                  >
+                    <img src={sample.src} alt="" className="gallery-thumb-img" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         )}
       </article>
 

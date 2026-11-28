@@ -11,38 +11,76 @@ export interface FollowUpMessage {
   subject: string;
   sender: string;
   bodyParagraphs: string[];
-  portfolioSample?: PortfolioSample;
+  portfolioSamples?: PortfolioSample[];
   ctaLabel: string;
 }
 
-const PORTFOLIO_SAMPLES_BY_REASON: Record<PhotographyReason, PortfolioSample> = {
-  'LinkedIn & Personal Branding': {
-    src: '/samples/linkedin.jpg',
-    alt: 'Prime Studio LinkedIn and personal branding portrait sample',
-    caption: 'Recent LinkedIn & Personal Branding session by Prime Studio',
-  },
-  'Family & Milestone Portrait': {
-    src: '/samples/family.jpg',
-    alt: 'Prime Studio family and milestone portrait sample',
-    caption: 'Recent Family & Milestone Portrait session by Prime Studio',
-  },
-  'Creative & Editorial Portfolio': {
-    src: '/samples/editorial.jpg',
-    alt: 'Prime Studio creative and editorial portrait sample',
-    caption: 'Recent Creative & Editorial Portfolio session by Prime Studio',
-  },
-  'Event & Celebration Coverage': {
-    src: '/samples/event.jpg',
-    alt: 'Prime Studio event and celebration photography sample',
-    caption: 'Recent Event & Celebration Coverage by Prime Studio',
-  },
+const PORTFOLIO_SAMPLES_BY_REASON: Record<PhotographyReason, PortfolioSample[]> = {
+  'LinkedIn & Personal Branding': [
+    {
+      src: '/samples/linkedin.jpg',
+      alt: 'Prime Studio LinkedIn and personal branding portrait sample 1',
+      caption: 'Studio Headshot — Natural Backdrop',
+    },
+    {
+      src: '/samples/linkedin-2.jpg',
+      alt: 'Prime Studio LinkedIn and personal branding portrait sample 2',
+      caption: 'Creative Director — Window Light',
+    },
+    {
+      src: '/samples/linkedin-3.jpg',
+      alt: 'Prime Studio LinkedIn and personal branding portrait sample 3',
+      caption: 'Founder Environmental Portrait',
+    },
+  ],
+  'Family & Milestone Portrait': [
+    {
+      src: '/samples/family.jpg',
+      alt: 'Prime Studio family and milestone portrait sample 1',
+      caption: 'Multi-Generational Studio Portrait',
+    },
+    {
+      src: '/samples/family-2.jpg',
+      alt: 'Prime Studio family and milestone portrait sample 2',
+      caption: 'Candid Daylight Family Session',
+    },
+    {
+      src: '/samples/family-3.jpg',
+      alt: 'Prime Studio family and milestone portrait sample 3',
+      caption: 'Milestone Anniversary Portrait',
+    },
+  ],
+  'Creative & Editorial Portfolio': [
+    {
+      src: '/samples/editorial.jpg',
+      alt: 'Prime Studio creative and editorial portrait sample 1',
+      caption: 'Architectural Studio Lookbook',
+    },
+    {
+      src: '/samples/editorial-2.jpg',
+      alt: 'Prime Studio creative and editorial portrait sample 2',
+      caption: 'Full-Length Editorial Styling',
+    },
+    {
+      src: '/samples/editorial-3.jpg',
+      alt: 'Prime Studio creative and editorial portrait sample 3',
+      caption: 'Monochrome Fine-Art Portrait',
+    },
+  ],
+  'Event & Celebration Coverage': [
+    {
+      src: '/samples/event.jpg',
+      alt: 'Prime Studio event and celebration photography sample 1',
+      caption: 'Evening Gallery Reception Coverage',
+    },
+  ],
 };
 
 /**
  * Generates the follow-up message for a given variation.
  * Control delivers a generic text follow-up; Personalised delivers copy
- * referencing customer-supplied enquiry details alongside a matching
- * Prime Studio portfolio sample for their selected session type.
+ * referencing customer-supplied enquiry details alongside a browsable
+ * Prime Studio portfolio gallery for their selected session type.
  */
 export function buildFollowUpMessage(
   variation: VariationKey,
@@ -72,9 +110,9 @@ export function buildFollowUpMessage(
     subject: `Your ${enquiry.reason} session at ${BRAND_NAME}`,
     bodyParagraphs: [
       `Hello ${customerName}, thanks for enquiring about a ${SERVICE_NAME} for your ${enquiry.reason}.`,
-      `${detailSentence} Below is a recent sample from a similar session—you can review the session details and choose a convenient appointment slot whenever you're ready.`,
+      `${detailSentence} Browse a few recent ${enquiry.reason} sessions from our studio below, then review the session details and choose a convenient slot.`,
     ],
-    portfolioSample: PORTFOLIO_SAMPLES_BY_REASON[enquiry.reason],
+    portfolioSamples: PORTFOLIO_SAMPLES_BY_REASON[enquiry.reason],
     ctaLabel: 'Review Session & Available Slots',
   };
 }
