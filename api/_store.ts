@@ -1,6 +1,6 @@
 import { Redis } from '@upstash/redis';
-import { DEMO_SLOTS, FIXED_PRICE_USD, SERVICE_NAME } from '../src/config/studio';
-import type { AppointmentSlot, Booking } from '../src/types/booking';
+import { DEMO_SLOTS, FIXED_PRICE_USD, SERVICE_NAME } from '../src/config/studio.js';
+import type { AppointmentSlot, Booking } from '../src/types/booking.js';
 
 const BOOKINGS_HASH_KEY = 'followup:bookings:by_enquiry';
 const TAKEN_SLOTS_SET_KEY = 'followup:slots:taken';

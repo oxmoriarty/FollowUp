@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { createBooking, getBookingByEnquiry, resetDemoBookings } from './_store';
+import { createBooking, getBookingByEnquiry, resetDemoBookings } from './_store.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
