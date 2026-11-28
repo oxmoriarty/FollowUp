@@ -24,6 +24,7 @@ import {
   createEnquiryRecord,
   loadPersistedEnquiry,
 } from './services/identity';
+import { pathToStep, syncUrlToStep } from './services/router';
 import type {
   AppointmentSlot,
   AppStep,
@@ -33,10 +34,32 @@ import type {
   VariationKey,
 } from './types/booking';
 
+function resolveInitialStep(initialEnquiry: Enquiry | null): AppStep {
+  if (typeof window === 'undefined') {
+    return initialEnquiry ? 'inbox' : 'landing';
+  }
+  const urlStep = pathToStep(window.location.pathname);
+  if (!initialEnquiry) {
+    return urlStep === 'enquiry' ? 'enquiry' : 'landing';
+  }
+  if (urlStep === 'landing' || urlStep === 'enquiry') {
+    return 'inbox';
+  }
+  return urlStep;
+}
+
 export function App() {
   const [enquiry, setEnquiry] = useState<Enquiry | null>(() => loadPersistedEnquiry());
   const [step, setStep] = useState<AppStep>(() =>
-    loadPersistedEnquiry() ? 'inbox' : 'landing'
+    resolveInitialStep(loadPersistedEnquiry())
+  );
+
+  const goToStep = useCallback(
+    (nextStep: AppStep, mode: 'push' | 'replace' = 'push') => {
+      syncUrlToStep(nextStep, mode);
+      setStep(nextStep);
+    },
+    []
   );
 
   const [variation, setVariation] = useState<VariationKey | null>(null);
@@ -86,6 +109,31 @@ export function App() {
     }
   }, []);
 
+  // Keep browser URL synced on initial mount and handle browser Back/Forward buttons.
+  useEffect(() => {
+    syncUrlToStep(step, 'replace');
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const urlStep = pathToStep(window.location.pathname);
+      if (!enquiry && urlStep !== 'landing' && urlStep !== 'enquiry') {
+        syncUrlToStep('enquiry', 'replace');
+        setStep('enquiry');
+        return;
+      }
+      if (urlStep === 'confirmed' && !booking) {
+        syncUrlToStep(enquiry ? 'slots' : 'enquiry', 'replace');
+        setStep(enquiry ? 'slots' : 'enquiry');
+        return;
+      }
+      setStep(urlStep);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [enquiry, booking]);
+
   // Restore confirmed booking if the user reloads after booking.
   useEffect(() => {
     if (!enquiry) return;
@@ -94,7 +142,7 @@ export function App() {
       .then((existing) => {
         if (!cancelled && existing) {
           setBooking(existing);
-          setStep('confirmed');
+          goToStep('confirmed', 'replace');
         }
       })
       .catch(() => {
@@ -103,7 +151,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [enquiry]);
+  }, [enquiry, goToStep]);
 
   // Evaluate experiment flag & record exposure only when the Inbox step is displayed.
   useEffect(() => {
@@ -132,7 +180,7 @@ export function App() {
     setEventWarning(null);
     setSelectedSlotId(null);
     setSubmitError(null);
-    setStep('inbox');
+    goToStep('inbox');
   };
 
   const handleGoToSlots = () => {
@@ -140,7 +188,7 @@ export function App() {
       trackBookingStarted(enquiry.id);
     }
     setSubmitError(null);
-    setStep('slots');
+    goToStep('slots');
   };
 
   const handleConfirmBooking = async () => {
@@ -163,7 +211,7 @@ export function App() {
       }
 
       setBooking(result.booking);
-      setStep('confirmed');
+      goToStep('confirmed');
     } catch (err) {
       setSubmitError(
         err instanceof Error
@@ -201,14 +249,14 @@ export function App() {
     setInboxError(null);
     setSlotsError(null);
     setSubmitError(null);
-    setStep('enquiry');
+    goToStep('enquiry');
   };
 
   if (step === 'landing') {
     return (
       <LandingPage
-        onStartEnquiry={() => setStep('enquiry')}
-        onExploreSession={() => setStep('enquiry')}
+        onStartEnquiry={() => goToStep('enquiry')}
+        onExploreSession={() => goToStep('enquiry')}
       />
     );
   }
@@ -219,7 +267,7 @@ export function App() {
         showReset={enquiry !== null}
         onReset={handleReset}
         onGoHome={() => {
-          if (!enquiry) setStep('landing');
+          goToStep('landing');
         }}
       />
 
@@ -236,13 +284,13 @@ export function App() {
               loading={inboxLoading}
               error={inboxError}
               onRetry={() => void loadAssignment(enquiry.id)}
-              onContinue={() => setStep('service')}
+              onContinue={() => goToStep('service')}
             />
           )}
 
           {step === 'service' && (
             <ServiceDetails
-              onBack={() => setStep('inbox')}
+              onBack={() => goToStep('inbox')}
               onContinue={handleGoToSlots}
             />
           )}
@@ -258,7 +306,7 @@ export function App() {
               onSelectSlot={setSelectedSlotId}
               onRetryLoad={() => void loadSlots()}
               onResetSlots={() => void handleResetSlots()}
-              onBack={() => setStep('service')}
+              onBack={() => goToStep('service')}
               onConfirm={() => void handleConfirmBooking()}
             />
           )}

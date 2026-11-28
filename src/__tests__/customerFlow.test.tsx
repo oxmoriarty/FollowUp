@@ -80,6 +80,7 @@ describe('follow-up message copy', () => {
 describe('Flagsmith-integrated customer booking journey (mocked SDK)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.history.replaceState({}, '', '/');
     vi.stubEnv('VITE_FLAGSMITH_ENVIRONMENT_KEY', 'test_client_env_key');
     mockFlagsmith.initialised = false;
     mockFlagsmith.eventsEnabled = true;
@@ -147,6 +148,7 @@ describe('Flagsmith-integrated customer booking journey (mocked SDK)', () => {
 
     // Navigate to Enquiry page
     fireEvent.click(screen.getAllByRole('button', { name: /Make an Enquiry/i })[0]!);
+    expect(window.location.pathname).toBe('/enquiry');
 
     fireEvent.click(screen.getByRole('button', { name: /Quick-Fill Sample/i }));
     fireEvent.click(screen.getByRole('button', { name: /Submit Enquiry/i }));
@@ -154,6 +156,7 @@ describe('Flagsmith-integrated customer booking journey (mocked SDK)', () => {
     await waitFor(() => {
       expect(screen.getByText(/Prime Studio Inbox/i)).toBeInTheDocument();
     });
+    expect(window.location.pathname).toBe('/message');
 
     expect(mockFlagsmith.init).toHaveBeenCalledWith(
       expect.objectContaining({
