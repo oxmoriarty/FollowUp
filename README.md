@@ -44,7 +44,7 @@ To rigorously test both the experimentation pipeline and user behavior under dif
   - Personalised Conversion Rate: 31.4% (33 bookings)
   - **Verdict:** Conclusive pipeline verification; **Inconclusive** statistical significance (credible interval crossed zero), correctly reflecting the null-effect model.
 
-### Experiment 2: Live Browser Replication (Playwright Automation)[MAIN EXPERIMENT]
+### Experiment 2: FollowUp Phase 2- Live Browser Replication (Playwright Automation)[MAIN EXPERIMENT]
 - **Flagsmith Experiment ID:** `1792` (`FollowUp Phase 2 - Live Browser Replication`)
 - **Status:** Completed
 - **Method:** Headless browser automation using **Playwright** (`scripts/playwright-run.ts`) driving Chromium/Edge instances against the live production deployment (`https://bookprimestudio.vercel.app`).
@@ -101,12 +101,3 @@ To rigorously test both the experimentation pipeline and user behavior under dif
    npm test
    npm run build
    ```
-
----
-
-## Viewing Results in Flagsmith
-
-1. Open **Flagsmith Cloud** → Organization **Moriarty** → Project **FollowUp** → Environment **Development**.
-2. Navigate to **Experiments**:
-   - Select **FollowUp Personalised Messaging Experiment (ID: 1636)** to inspect the completed null-model baseline.
-   - Select **FollowUp Phase 2 - Live Browser Replication (ID: 1792)** to inspect live browser traffic metrics, exposures, and conversion intervals.
