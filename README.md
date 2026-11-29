@@ -1,17 +1,12 @@
 # FollowUp — Prime Studio Experimentation App
 
-**Business:** Prime Studio  
-**Service:** Professional Photography Session ($150)  
-**Tagline:** *“Your world, our lens.”*  
-**Hackathon:** WeMakeDevs × Flagsmith Toggle Wars — Track 01: Test Something Real
-
-FollowUp is a customer-facing photography booking web app built to run a genuine **Flagsmith Experimentation** A/B test comparing generic vs. enquiry-personalised follow-up messages.
+FollowUp is a customer-facing photography booking web app built to run a genuine **Flagsmith Experimentation** A/B test comparing generic vs. enquiry-personalized follow-up messages.
 
 ---
 
 ## Experiment Design
 
-- **Hypothesis:** Potential customers who receive a personalised follow-up (tailored message referencing their enquiry plus a matching portfolio sample for their session type) will have a higher confirmed-booking conversion rate than those who receive a generic follow-up message.
+- **Hypothesis:** Potential customers who receive a personalised follow-up (tailored message referencing their enquiry plus a matching portfolio sample based on their enquiry) will have a higher confirmed-booking conversion rate than those who receive a generic follow-up message.
 - **Experiment Flag:** `followup_message_experiment` (50/50 split, 100% rollout)
   - `control` (reserved base key): Courteous generic follow-up message.
   - `personalised`: Courteous follow-up message referencing only the customer's stated session reason/note, paired with a matching Prime Studio portfolio sample photograph.
@@ -87,24 +82,3 @@ npm run simulate -- --manifest scripts/manifests/run_2026_11_28.json
 ## Viewing Flagsmith Results
 
 Open **Flagsmith Cloud** → Project **FollowUp** → Environment **Development** → **Experiments** → **FollowUp Personalised Messaging Experiment** to inspect exposures, conversion rate, lift, 95% credible interval, chance to beat control, and any SRM warnings.
-
----
-
-## 2–3 Minute Demo Outline
-
-1. **Landing Page (`/`):** Introduce Prime Studio (*“Your world, our lens.”*) and the hypothesis.
-2. **Enquiry (`/enquiry`):** Fill or quick-fill a sample enquiry and submit.
-3. **Follow-up Message (`/message`):** Show the single assigned message (`control` or `personalised`) and explain that Flagsmith assigns the variation and records `$flag_exposure` at render time.
-4. **Session & Slot (`/session` → `/slots`):** Review the `$150` Professional Photography Session, choose an open slot, and click **Confirm Booking**.
-5. **Confirmation (`/confirmed`):** Show the confirmed booking reference and explain that `booking_confirmed` is sent only after booking persistence succeeds.
-6. **Flagsmith Dashboard:** Show the live experiment in `FollowUp` → `Development`, clearly disclosing that simulator traffic is **SYNTHETIC** under a neutral null-effect model, and report Flagsmith's actual status honestly.
-
----
-
-## Screenshot Checklist
-
-- [ ] Prime Studio landing page (`/`)
-- [ ] Enquiry form (`/enquiry`)
-- [ ] Assigned follow-up message (`/message`)
-- [ ] Appointment slot selection (`/slots`) & booking confirmation (`/confirmed`)
-- [ ] Flagsmith Experiment results screen (showing exposures, conversion rate, and status)
