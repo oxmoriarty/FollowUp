@@ -30,7 +30,7 @@ FollowUp is a customer-facing photography booking web app built to run genuine *
 
 To rigorously test both the experimentation pipeline and user behavior under different conditions, we conducted **two distinct experiments** testing the same core hypothesis:
 
-### Experiment 1: Synthetic Pipeline Benchmark (SDK Script)
+### Experiment 1: Synthetic Pipeline Benchmark (SDK Script) [TEST EXPERIMENT]
 - **Flagsmith Experiment ID:** `1636` (`FollowUp Personalised Messaging Experiment`)
 - **Status:** Completed
 - **Method:** Automated Node.js SDK pipeline (`@flagsmith/nodejs` 9.5.0) via `scripts/simulate.ts`.
@@ -44,9 +44,9 @@ To rigorously test both the experimentation pipeline and user behavior under dif
   - Personalised Conversion Rate: 31.4% (33 bookings)
   - **Verdict:** Conclusive pipeline verification; **Inconclusive** statistical significance (credible interval crossed zero), correctly reflecting the null-effect model.
 
-### Experiment 2: Live Browser Replication (Playwright Automation)
+### Experiment 2: Live Browser Replication (Playwright Automation)[MAIN EXPERIMENT]
 - **Flagsmith Experiment ID:** `1792` (`FollowUp Phase 2 - Live Browser Replication`)
-- **Status:** Running / Live Replication
+- **Status:** Completed
 - **Method:** Headless browser automation using **Playwright** (`scripts/playwright-run.ts`) driving Chromium/Edge instances against the live production deployment (`https://bookprimestudio.vercel.app`).
   - True DOM interaction: Fills inquiry form, clicks submit, triggers client-side `@flagsmith/flagsmith` in real browser runtime, evaluates `/message`, interacts with the calendar, selects slots, and posts bookings to live API endpoints.
 - **Model:** **Behavioral Uplift Model**
@@ -54,9 +54,9 @@ To rigorously test both the experimentation pipeline and user behavior under dif
   - Simulated visitors assigned to `personalised` (exposed to tailored portfolio samples) had an uplifted interest rate of $p = 0.45$.
 - **Goal:** Emulate realistic customer decision-making directly inside browser DOM sessions and observe Flagsmith's Bayesian conversion tracking under true client-side execution.
 - **Diagnostics:**
-  - 200 browser journeys executed against live site.
-  - Control: 109 enrolled, 19 bookings (17.4% CVR).
-  - Personalised: 91 enrolled, 28 bookings (30.8% CVR).
+  - 200 browser journeys executed against live site.(50 failed to reach the stage for enrollment)
+  - Control: 55 enrolled, 32 bookings (58.2% Conversion rate).
+  - Personalised: 95 enrolled, 46 bookings (48.4% Conversion rate).
 
 ---
 
@@ -110,14 +110,3 @@ To rigorously test both the experimentation pipeline and user behavior under dif
 2. Navigate to **Experiments**:
    - Select **FollowUp Personalised Messaging Experiment (ID: 1636)** to inspect the completed null-model baseline.
    - Select **FollowUp Phase 2 - Live Browser Replication (ID: 1792)** to inspect live browser traffic metrics, exposures, and conversion intervals.
-
----
-
-## Demo Video Walkthrough Guide (2–3 Minutes)
-
-1. **Storefront Overview (`/`):** Introduce Prime Studio (*“Your world, our lens.”*) and state the hypothesis ($150 session, generic vs personalized follow-up).
-2. **Enquiry Journey (`/enquiry` → `/message`):** Submit an inquiry, show how Flagsmith dynamically serves either the generic confirmation or the personalized portfolio proof gallery, recording `$flag_exposure`.
-3. **Booking Completion (`/slots` → `/confirmed`):** Choose an appointment slot, confirm reservation, and explain that `booking_confirmed` conversion event dispatches strictly after persistence in Upstash Redis.
-4. **Flagsmith Dashboard Walkthrough:**
-   - Present **Experiment 1 (ID 1636)**: Show how a neutral null model verified pipeline telemetry without rigging artificial outcomes.
-   - Present **Experiment 2 (ID 1792)**: Show how live Playwright browser sessions on `bookprimestudio.vercel.app` validated the behavioral uplift model.
